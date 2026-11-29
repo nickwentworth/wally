@@ -52,7 +52,7 @@ export function OccurrenceGrid() {
     }
 
     return (
-        <div className='flex flex-col gap-4'>
+        <div className='flex flex-col gap-4 grow min-h-0'>
             <div className='flex gap-4'>
                 <DateRangePicker
                     value={filters.range}
@@ -80,21 +80,23 @@ export function OccurrenceGrid() {
                 </Button>
             </div>
 
-            {occurrenceQuery.isError ? (
-                <p>{occurrenceQuery.error.message}</p>
-            ) : (
-                <>
-                    <Totals
-                        net={occurrenceQuery.data?.totals.net}
-                        income={occurrenceQuery.data?.totals.income}
-                        expenses={occurrenceQuery.data?.totals.expenses}
-                        prefix={totalPrefix}
-                    />
-                    <OccurrenceTable
-                        occurrences={occurrenceQuery.data?.occurrences}
-                    />
-                </>
-            )}
+            <div className='flex flex-col gap-4 grow overflow-auto'>
+                {occurrenceQuery.isError ? (
+                    <p>{occurrenceQuery.error.message}</p>
+                ) : (
+                    <>
+                        <Totals
+                            net={occurrenceQuery.data?.totals.net}
+                            income={occurrenceQuery.data?.totals.income}
+                            expenses={occurrenceQuery.data?.totals.expenses}
+                            prefix={totalPrefix}
+                        />
+                        <OccurrenceTable
+                            occurrences={occurrenceQuery.data?.occurrences}
+                        />
+                    </>
+                )}
+            </div>
         </div>
     );
 }

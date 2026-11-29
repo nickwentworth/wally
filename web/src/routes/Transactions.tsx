@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Button } from '../components/common';
 import { Tab, Tabs } from '../components/common/Tabs';
 import { OccurrenceGrid } from '../components/transaction/OccurrenceGrid';
 import { RecurringTransactionGrid } from '../components/transaction/RecurringTransactionGrid';
@@ -20,38 +19,20 @@ export function Transactions() {
     } satisfies Record<TxnTab, React.ReactElement>;
 
     return (
-        <div className='bg-cream-50 flex flex-col grow'>
-            <h1 className='h-20 border-cream-200 border-b flex items-center px-8'>
+        <div className='h-full bg-cream-50 flex flex-col grow'>
+            <h1 className='h-20 border-cream-200 border-b flex items-center px-8 shrink-0'>
                 Transactions
             </h1>
 
-            <div className='px-8 py-6'>
-                {/* TODO: properly handle new user case */}
-                {false && (
-                    <div className='border-cream-200 border rounded-lg flex flex-col items-center gap-4 py-16'>
-                        <p>(Receipt Image)</p>
-                        <h2 className='font-display text-4xl text-taupe-900'>
-                            Welcome to Wally!
-                        </h2>
-                        <p className='text-taupe-500'>
-                            Basically a spreadshet. A really good one though.
-                        </p>
-                        <Button variant='primary' left='plus'>
-                            Add Transaction
-                        </Button>
-                    </div>
-                )}
+            <div className='flex flex-col gap-4 px-8 pt-4 pb-6 grow min-h-0'>
+                <Tabs
+                    tabs={TXN_TABS}
+                    active={tab}
+                    onChange={setTab}
+                    variant='underline'
+                />
 
-                <div className='flex flex-col gap-4'>
-                    <Tabs
-                        tabs={TXN_TABS}
-                        active={tab}
-                        onChange={setTab}
-                        variant='underline'
-                    />
-
-                    {tabs[tab]}
-                </div>
+                {tabs[tab]}
             </div>
         </div>
     );

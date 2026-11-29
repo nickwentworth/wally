@@ -7,14 +7,15 @@ import { createContext, useContext } from 'react';
 type TableProps = React.PropsWithChildren<{
     variant: 'rows' | 'spreadsheet';
     fixed?: boolean;
+    stickyHeader?: boolean;
 }>;
 
-const TableContext = createContext<TableProps['variant']>('rows');
+const TableContext = createContext<TableProps>({ variant: 'rows' });
 
 export function Table(props: TableProps) {
     return (
-        <TableContext.Provider value={props.variant}>
-            <div className='border-cream-200 border rounded-lg overflow-hidden'>
+        <TableContext.Provider value={props}>
+            <div className='border-cream-200 border rounded-lg overflow-clip'>
                 <table
                     className={buildClass('w-full', [
                         !!props.fixed,
@@ -47,7 +48,7 @@ type TableHeaderProps = {
 };
 
 export function TableHeader(props: TableHeaderProps) {
-    const variant = useContext(TableContext);
+    const ctx = useContext(TableContext);
 
     return (
         <th
@@ -56,7 +57,8 @@ export function TableHeader(props: TableHeaderProps) {
                 [props.align === 'left', 'text-left'],
                 [props.align === 'center', 'text-center'],
                 [props.align === 'right', 'text-right'],
-                [variant === 'spreadsheet', 'not-last:border-r'],
+                [ctx.variant === 'spreadsheet', 'not-last:border-r'],
+                [!!ctx.stickyHeader, 'sticky top-px ring-1 ring-cream-200'],
                 props.className,
             )}
         >
@@ -75,7 +77,7 @@ type TableCellProps = React.PropsWithChildren<{
 }>;
 
 export function TableCell(props: TableCellProps) {
-    const variant = useContext(TableContext);
+    const ctx = useContext(TableContext);
 
     return (
         <td
@@ -84,8 +86,8 @@ export function TableCell(props: TableCellProps) {
                 [props.align === 'left', 'text-left'],
                 [props.align === 'center', 'text-center'],
                 [props.align === 'right', 'text-right'],
-                [variant === 'rows', 'px-3 py-2'],
-                [variant === 'spreadsheet', 'h-10 not-last:border-r'],
+                [ctx.variant === 'rows', 'px-3 py-2'],
+                [ctx.variant === 'spreadsheet', 'h-10 not-last:border-r'],
                 props.className,
             )}
             colSpan={props.colSpan}

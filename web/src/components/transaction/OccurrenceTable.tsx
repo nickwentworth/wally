@@ -18,7 +18,7 @@ export function OccurrenceTable(props: OccurrenceTableProps) {
     }
 
     return (
-        <Table variant='spreadsheet' fixed>
+        <Table variant='spreadsheet' fixed stickyHeader>
             <thead>
                 <TableRow>
                     <TableHeader className='w-35' text='Date' />
