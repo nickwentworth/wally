@@ -1,5 +1,12 @@
 import { RecurringTransaction } from '../../lib/transactions';
-import { Table, TableHeader, TableRow, Text } from '../common';
+import {
+    Table,
+    TableBody,
+    TableHead,
+    TableHeader,
+    TableRow,
+    Text,
+} from '../common';
 import { RecurringTransactionRow } from './RecurringTransactionRow';
 import { useTransactionForm } from './TransactionFormProvider';
 
@@ -28,16 +35,16 @@ export function RecurringTransactionTable(
             </Text>
 
             <Table variant='rows'>
-                <thead>
+                <TableHead>
                     <TableRow>
                         <TableHeader text='Name' />
                         <TableHeader text='Repeats' />
                         <TableHeader align='right' text='Amount' />
                         <TableHeader />
                     </TableRow>
-                </thead>
+                </TableHead>
 
-                <tbody>
+                <TableBody>
                     {props.transactions.map((txn) => (
                         <RecurringTransactionRow
                             key={txn.id}
@@ -50,7 +57,7 @@ export function RecurringTransactionTable(
                             }
                         />
                     ))}
-                </tbody>
+                </TableBody>
             </Table>
         </div>
     );

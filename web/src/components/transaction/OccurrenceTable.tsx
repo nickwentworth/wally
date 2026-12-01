@@ -1,5 +1,13 @@
 import { Occurrence } from '../../lib/transactions';
-import { Loading, Table, TableHeader, TableRow } from '../common';
+import {
+    Loading,
+    Table,
+    TableBody,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '../common';
+
 import { OccurrenceRow } from './OccurrenceRow';
 
 type OccurrenceTableProps = {
@@ -19,16 +27,16 @@ export function OccurrenceTable(props: OccurrenceTableProps) {
 
     return (
         <Table variant='spreadsheet' fixed stickyHeader>
-            <thead>
+            <TableHead>
                 <TableRow>
                     <TableHeader className='w-35' text='Date' />
                     <TableHeader className='w-40' text='Category' />
                     <TableHeader className='w-40' text='Amount' align='right' />
                     <TableHeader text='Description' />
                 </TableRow>
-            </thead>
+            </TableHead>
 
-            <tbody>
+            <TableBody>
                 {props.occurrences.map((occ) => (
                     <OccurrenceRow
                         occurrence={occ}
@@ -36,7 +44,7 @@ export function OccurrenceTable(props: OccurrenceTableProps) {
                         key={`${occ.id}_${occ.date}`}
                     />
                 ))}
-            </tbody>
+            </TableBody>
         </Table>
     );
 }

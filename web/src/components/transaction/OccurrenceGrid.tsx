@@ -7,6 +7,7 @@ import { useOccurrences } from '../../lib/transactions';
 import { OccurrenceTable } from './OccurrenceTable';
 import { Totals } from './Totals';
 import { useTransactionForm } from './TransactionFormProvider';
+import { Sticky } from '../common/ScrollArea';
 
 type OccurrenceGridFilter = {
     range: DateRange;
@@ -52,8 +53,8 @@ export function OccurrenceGrid() {
     }
 
     return (
-        <div className='flex flex-col gap-4 grow min-h-0'>
-            <div className='flex gap-4'>
+        <div>
+            <Sticky className='bg-cream-50 flex gap-4 pb-4'>
                 <DateRangePicker
                     value={filters.range}
                     onChange={(range) => setFilters({ ...filters, range })}
@@ -78,9 +79,9 @@ export function OccurrenceGrid() {
                 >
                     Add transaction
                 </Button>
-            </div>
+            </Sticky>
 
-            <div className='flex flex-col gap-4 grow overflow-auto'>
+            <div className='flex flex-col gap-4'>
                 {occurrenceQuery.isError ? (
                     <p>{occurrenceQuery.error.message}</p>
                 ) : (

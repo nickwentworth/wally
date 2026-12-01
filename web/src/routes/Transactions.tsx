@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Tab, Tabs } from '../components/common/Tabs';
 import { OccurrenceGrid } from '../components/transaction/OccurrenceGrid';
 import { RecurringTransactionGrid } from '../components/transaction/RecurringTransactionGrid';
+import { ScrollArea, Sticky } from '../components/common/ScrollArea';
 
 const TXN_TABS = {
     transactions: { label: 'Transactions', icon: 'list' },
@@ -24,16 +25,20 @@ export function Transactions() {
                 Transactions
             </h1>
 
-            <div className='flex flex-col gap-4 px-8 pt-4 pb-6 grow min-h-0'>
-                <Tabs
-                    tabs={TXN_TABS}
-                    active={tab}
-                    onChange={setTab}
-                    variant='underline'
-                />
+            <ScrollArea className='px-8 pb-8'>
+                <Sticky className='bg-cream-50 pt-4'>
+                    <Tabs
+                        tabs={TXN_TABS}
+                        active={tab}
+                        onChange={setTab}
+                        variant='underline'
+                    />
+                </Sticky>
+
+                <Sticky className='h-4 data-stacked:bg-cream-50' />
 
                 {tabs[tab]}
-            </div>
+            </ScrollArea>
         </div>
     );
 }

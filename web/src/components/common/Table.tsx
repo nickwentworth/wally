@@ -1,4 +1,5 @@
 import { buildClass } from '../../lib/utils';
+import { useStickyRef } from './ScrollArea';
 import { Text } from './Text';
 import { createContext, useContext } from 'react';
 
@@ -31,6 +32,23 @@ export function Table(props: TableProps) {
 
 /* ———————————————————— ———————————————————— */
 
+export function TableHead(props: React.PropsWithChildren) {
+    const ctx = useContext(TableContext);
+
+    // TODO: this may lead to issues if props.stickyHeader changes?
+    const sticky = ctx.stickyHeader ? useStickyRef() : undefined;
+
+    return <thead ref={sticky?.register}>{props.children}</thead>;
+}
+
+/* ———————————————————— ———————————————————— */
+
+export function TableBody(props: React.PropsWithChildren) {
+    return <tbody>{props.children}</tbody>;
+}
+
+/* ———————————————————— ———————————————————— */
+
 type TableRowProps = React.ComponentProps<'tr'>;
 
 export function TableRow(props: TableRowProps) {
@@ -58,7 +76,7 @@ export function TableHeader(props: TableHeaderProps) {
                 [props.align === 'center', 'text-center'],
                 [props.align === 'right', 'text-right'],
                 [ctx.variant === 'spreadsheet', 'not-last:border-r'],
-                [!!ctx.stickyHeader, 'sticky top-px ring-1 ring-cream-200'],
+                [!!ctx.stickyHeader, 'ring-1 ring-cream-200'],
                 props.className,
             )}
         >

@@ -1,4 +1,11 @@
-import { Table, TableCell, TableHeader, TableRow } from '../common';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '../common';
 import { CategoryRow } from './CategoryRow';
 import { useCategories, useCategoryMove } from '../../lib/categories';
 import { DragDropProvider } from '@dnd-kit/react';
@@ -54,15 +61,15 @@ export function CategoryTable(props: CategoryTableProps) {
             }}
         >
             <Table variant='rows'>
-                <thead>
+                <TableHead>
                     <TableRow>
                         <TableHeader className='w-0' />
                         <TableHeader className='w-0' />
                         <TableHeader text={categories.length + ' total'} />
                     </TableRow>
-                </thead>
+                </TableHead>
 
-                <tbody>
+                <TableBody>
                     {openForm === 'create' && (
                         <TableRow>
                             <TableCell className='bg-cream-50' colSpan={3}>
@@ -84,7 +91,7 @@ export function CategoryTable(props: CategoryTableProps) {
                             onCollapse={() => setOpenForm(null)}
                         />
                     ))}
-                </tbody>
+                </TableBody>
             </Table>
         </DragDropProvider>
     );

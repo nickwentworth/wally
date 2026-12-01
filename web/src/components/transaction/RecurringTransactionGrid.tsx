@@ -41,7 +41,7 @@ export function RecurringTransactionGrid() {
     const recurringTxnQuery = useRecurringTransactions({ from, to });
 
     return (
-        <div className='flex flex-col gap-4 overflow-auto'>
+        <div className='flex flex-col gap-4'>
             <div className='flex gap-4'>
                 <Tabs
                     tabs={RECURRENCE_PERIODS}
