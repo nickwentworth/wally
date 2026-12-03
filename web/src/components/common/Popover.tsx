@@ -1,7 +1,7 @@
 import React, { useId, useRef, useState } from 'react';
 import { buildClass } from '../../lib/utils';
 
-type TriggerArgs = {
+export type TriggerArgs = {
     isOpen: boolean;
     popoverId: string;
     anchorName: string;
@@ -18,7 +18,8 @@ type PopoverProps = {
     content: (a: ContentArgs) => React.ReactNode;
     onOpen?: () => void;
     onClose?: () => void;
-    placement: 'above' | 'below';
+    side: 'bottom' | 'top';
+    align: 'start' | 'center' | 'end' | 'stretch';
     gap?: 'sm' | 'md' | 'lg';
 };
 
@@ -57,20 +58,27 @@ export function Popover(props: PopoverProps) {
                 }}
                 style={{ positionAnchor: anchor }}
                 className={buildClass(
-                    'text-inherit bg-transparent w-full overflow-visible',
+                    'text-inherit bg-transparent overflow-visible',
                     '[position-try-fallbacks:flip-block]',
+
                     [!props.gap, '[--offset:0px]'],
                     [props.gap === 'sm', '[--offset:--spacing(1)]'],
                     [props.gap === 'md', '[--offset:--spacing(2)]'],
                     [props.gap === 'lg', '[--offset:--spacing(4)]'],
+
                     [
-                        props.placement === 'above',
-                        '[position-area:top_center] mb-(--offset)',
-                    ],
-                    [
-                        props.placement === 'below',
+                        props.side === 'bottom',
                         '[position-area:bottom_center] mt-(--offset)',
                     ],
+                    [
+                        props.side === 'top',
+                        '[position-area:top_center] mb-(--offset)',
+                    ],
+
+                    [props.align === 'start', 'justify-self-start'],
+                    [props.align === 'end', 'justify-self-end'],
+                    [props.align === 'center', ''],
+                    [props.align === 'stretch', 'justify-self-stretch w-full'],
                 )}
             >
                 {props.content({ close })}

@@ -9,7 +9,8 @@ import { CategorySelect } from '../inputs/CategorySelect';
 import { Editable } from '../inputs/Editable';
 import { Input } from '../inputs/Input';
 import { TxnAmountInput } from '../inputs/TxnAmountInput';
-import { Icon, TableCell, TableRow } from '../common';
+import { Button, Icon, Popover, TableCell, TableRow } from '../common';
+import { PopoverContainer } from '../common/PopoverContainer';
 
 type OccurrenceRowProps = {
     occurrence: Occurrence;
@@ -139,6 +140,37 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
                                 description: desc,
                             })
                         }
+                    />
+
+                    <Popover
+                        trigger={(args) => (
+                            <Button
+                                left='ellipsis'
+                                variant='ghost'
+                                triggerArgs={args}
+                            />
+                        )}
+                        content={() => (
+                            <PopoverContainer>
+                                <Button
+                                    className='w-full'
+                                    variant='ghost'
+                                    left='copy'
+                                >
+                                    Duplicate
+                                </Button>
+
+                                <Button
+                                    className='w-full'
+                                    variant='ghost'
+                                    left='trash'
+                                >
+                                    Delete
+                                </Button>
+                            </PopoverContainer>
+                        )}
+                        side='bottom'
+                        align='end'
                     />
                 </div>
             </TableCell>

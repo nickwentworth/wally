@@ -3,6 +3,7 @@ import { Category, useCategories } from '../../lib/categories';
 import { CategoryIcon } from '../category/CategoryIcon';
 import { Icon, Popover } from '../common';
 import { buildClass } from '../../lib/utils';
+import { PopoverContainer } from '../common/PopoverContainer';
 
 type CategorySelectProps = {
     selectedId?: number;
@@ -67,13 +68,7 @@ export function CategorySelect(props: CategorySelectProps) {
                 </button>
             )}
             content={(args) => (
-                <div
-                    className={buildClass(
-                        'w-full max-h-50 overflow-auto',
-                        'bg-white border-cream-200 hover:border-cream-400 border',
-                        'flex flex-col p-1 shadow rounded-lg',
-                    )}
-                >
+                <PopoverContainer className='max-h-50'>
                     {filteredCategories.length === 0 && (
                         <p className='text-xs text-center p-2'>No matches</p>
                     )}
@@ -103,14 +98,15 @@ export function CategorySelect(props: CategorySelectProps) {
                             )}
                         </button>
                     ))}
-                </div>
+                </PopoverContainer>
             )}
             onOpen={() => inputRef.current?.focus()}
             onClose={() => {
                 inputRef.current?.blur();
                 setSearch('');
             }}
-            placement='below'
+            side='bottom'
+            align='stretch'
             gap='sm'
         />
     );

@@ -1,6 +1,7 @@
 import { PropsWithChildren } from 'react';
 import { Icon, IconType } from './Icon';
 import { buildClass } from '../../lib/utils';
+import { TriggerArgs } from './Popover';
 
 type ButtonProps = PropsWithChildren<{
     variant: 'primary' | 'ghost';
@@ -8,6 +9,7 @@ type ButtonProps = PropsWithChildren<{
     onClick?: () => void;
     type?: 'button' | 'submit';
     className?: string;
+    triggerArgs?: TriggerArgs;
 }>;
 
 export function Button(props: ButtonProps) {
@@ -30,6 +32,8 @@ export function Button(props: ButtonProps) {
             className={className}
             onClick={props.onClick}
             type={props.type ?? 'button'}
+            style={{ anchorName: props.triggerArgs?.anchorName }}
+            popoverTarget={props.triggerArgs?.popoverId}
         >
             {props.left && <Icon icon={props.left} />}
             {props.children}

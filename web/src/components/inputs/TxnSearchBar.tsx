@@ -4,6 +4,7 @@ import { buildClass } from '../../lib/utils';
 import { Icon, Popover } from '../common';
 import { Input } from './Input';
 import { CategoryIcon } from '../category/CategoryIcon';
+import { PopoverContainer } from '../common/PopoverContainer';
 
 type TxnSearchBarProps = {
     categoryIds: number[];
@@ -75,13 +76,7 @@ export function TxnSearchBar(props: TxnSearchBarProps) {
                     </button>
                 )}
                 content={() => (
-                    <div
-                        className={buildClass(
-                            'w-60',
-                            'bg-white border-cream-200 hover:border-cream-400 border',
-                            'flex flex-col shadow rounded-lg',
-                        )}
-                    >
+                    <PopoverContainer className='w-60'>
                         <div className='p-2 border-cream-200 border-b'>
                             <Input
                                 className='w-full'
@@ -163,9 +158,10 @@ export function TxnSearchBar(props: TxnSearchBarProps) {
                                 );
                             })}
                         </div>
-                    </div>
+                    </PopoverContainer>
                 )}
-                placement='below'
+                side='bottom'
+                align='start'
                 gap='sm'
                 onClose={() => setCatSearch('')}
             />

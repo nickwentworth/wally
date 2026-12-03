@@ -7,6 +7,7 @@ import {
     DateRange,
     DateRangePreset,
 } from '../../lib/dates';
+import { PopoverContainer } from '../common/PopoverContainer';
 
 const PRESETS_TO_NAMES = {
     today: 'Today',
@@ -64,13 +65,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
                 </button>
             )}
             content={(args) => (
-                <div
-                    className={buildClass(
-                        'w-100',
-                        'bg-white border-cream-200 hover:border-cream-400 border',
-                        'flex flex-col p-1 shadow rounded-lg',
-                    )}
-                >
+                <PopoverContainer className='w-100'>
                     {DATE_RANGE_PRESETS.map((preset) => (
                         <button
                             key={preset}
@@ -117,9 +112,10 @@ export function DateRangePicker(props: DateRangePickerProps) {
                             Apply custom range
                         </Button>
                     </div>
-                </div>
+                </PopoverContainer>
             )}
-            placement='below'
+            side='bottom'
+            align='start'
             gap='sm'
         />
     );

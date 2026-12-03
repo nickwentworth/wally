@@ -2,7 +2,7 @@ import { Button, Icon, Popover } from '../common';
 import { NavBarLink } from './NavBarLink';
 import { useAuthedUser } from '../../ProtectedLayout';
 import { useUserLogout } from '../../lib/user';
-import { buildClass } from '../../lib/utils';
+import { PopoverContainer } from '../common/PopoverContainer';
 
 export function NavBar() {
     const user = useAuthedUser();
@@ -57,12 +57,7 @@ export function NavBar() {
                     </button>
                 )}
                 content={() => (
-                    <div
-                        className={buildClass(
-                            'bg-white border-cream-200 hover:border-cream-400 border',
-                            'flex flex-col p-1 rounded-lg shadow',
-                        )}
-                    >
+                    <PopoverContainer>
                         <Button
                             className='w-full'
                             variant='ghost'
@@ -71,9 +66,10 @@ export function NavBar() {
                         >
                             Logout
                         </Button>
-                    </div>
+                    </PopoverContainer>
                 )}
-                placement='above'
+                side='top'
+                align='stretch'
                 gap='md'
             />
         </nav>

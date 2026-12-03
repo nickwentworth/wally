@@ -5,6 +5,8 @@ const ICONS = {
     // Generic
     check: L.Check,
     close: L.X,
+    copy: L.Copy,
+    ellipsis: L.Ellipsis,
     plus: L.Plus,
     search: L.Search,
     trash: L.Trash2,
