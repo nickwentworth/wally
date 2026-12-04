@@ -1,4 +1,4 @@
-export { Button } from './Button';
+export { Button, LinkButton } from './Button';
 export { Dialog, useDialog } from './Dialog';
 export { Icon, type IconType } from './Icon';
 export { Loading } from './Loading';

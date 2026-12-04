@@ -11,6 +11,7 @@ import { Input } from '../inputs/Input';
 import { TxnAmountInput } from '../inputs/TxnAmountInput';
 import { Button, Icon, Popover, TableCell, TableRow } from '../common';
 import { PopoverContainer } from '../common/PopoverContainer';
+import { buildClass } from '../../lib/utils';
 
 type OccurrenceRowProps = {
     occurrence: Occurrence;
@@ -25,7 +26,7 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
     };
 
     return (
-        <TableRow>
+        <TableRow className='group'>
             <TableCell>
                 <Editable
                     value={props.occurrence.date}
@@ -106,14 +107,13 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
             <TableCell>
                 <div className='flex items-center'>
                     {props.occurrence.recurringTransactionId && (
-                        <span className='bg-cream-100 border border-cream-200 h-6 ml-3 px-1.5 inline-flex items-center gap-1 rounded-full'>
+                        <span
+                            className={buildClass(
+                                'h-6 bg-cream-100 border border-cream-200',
+                                'ml-3 px-1.5 inline-flex items-center gap-1 rounded-full',
+                            )}
+                        >
                             <Icon icon='repeat' size={12} />
-                            {/* TODO: add back if we want this? */}
-                            {/* <span className='text-xs font-semibold'>
-                                {formatRecurrenceName(
-                                    props.occurrence.transaction.recurrence,
-                                )}
-                            </span> */}
                         </span>
                     )}
 
@@ -145,9 +145,14 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
                     <Popover
                         trigger={(args) => (
                             <Button
-                                left='ellipsis'
-                                variant='ghost'
-                                triggerArgs={args}
+                                variant='outline'
+                                className={buildClass(
+                                    'mr-1 group-hover:visible',
+                                    [!args.isOpen, 'invisible'],
+                                )}
+                                icon='ellipsis'
+                                popoverTarget={args.popoverId}
+                                style={{ anchorName: args.anchorName }}
                             />
                         )}
                         content={() => (
@@ -155,7 +160,7 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
                                 <Button
                                     className='w-full'
                                     variant='ghost'
-                                    left='copy'
+                                    icon='copy'
                                 >
                                     Duplicate
                                 </Button>
@@ -163,7 +168,7 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
                                 <Button
                                     className='w-full'
                                     variant='ghost'
-                                    left='trash'
+                                    icon='trash'
                                 >
                                     Delete
                                 </Button>

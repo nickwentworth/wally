@@ -62,9 +62,7 @@ export function MonthDayPicker(props: MonthDayPickerProps) {
                     />
                 </div>
 
-                <Button variant='primary' onClick={addDay}>
-                    <Icon icon='plus' />
-                </Button>
+                <Button variant='primary' icon='plus' onClick={addDay} />
             </div>
         </div>
     );

@@ -33,35 +33,36 @@ export function NavBar() {
 
             <Popover
                 trigger={(args) => (
-                    <button
-                        className='hover:bg-cream-200 flex items-center gap-2 p-2 text-left rounded-lg'
-                        type='button'
+                    <Button
+                        variant='ghost'
+                        className='text-left'
                         popoverTarget={args.popoverId}
                         style={{ anchorName: args.anchorName }}
                     >
-                        <span className='bg-moss-200 rounded-full w-8 h-8 flex items-center justify-center shrink-0'>
-                            <strong className='text-sm'>N</strong>
-                        </span>
+                        <strong className='bg-moss-400/50 rounded-full w-8 h-8 flex items-center justify-center shrink-0'>
+                            {user.first.charAt(0)}
+                        </strong>
 
                         <span className='flex flex-col grow min-w-0'>
-                            <span className='text-xs'>{user.first}</span>
+                            <strong className='text-xs'>{user.first}</strong>
                             <span className='text-[11px] text-taupe-400 overflow-hidden text-ellipsis'>
                                 {user.email}
                             </span>
                         </span>
 
                         <Icon
-                            icon='settings'
-                            className='text-taupe-500 shrink-0'
+                            icon='ellipsis'
+                            className='text-taupe-400 shrink-0 rotate-90'
+                            size={16}
                         />
-                    </button>
+                    </Button>
                 )}
                 content={() => (
                     <PopoverContainer>
                         <Button
                             className='w-full'
                             variant='ghost'
-                            left='logout'
+                            icon='logout'
                             onClick={() => userLogout.mutate()}
                         >
                             Logout

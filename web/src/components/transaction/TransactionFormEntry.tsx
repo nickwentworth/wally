@@ -1,7 +1,7 @@
 import { Controller, useWatch } from 'react-hook-form';
 import z from 'zod';
 import { TxnAmountInput } from '../inputs/TxnAmountInput';
-import { Button, Icon, Text } from '../common';
+import { Button, Text } from '../common';
 import { CategorySelect } from '../inputs/CategorySelect';
 import { Input } from '../inputs/Input';
 import { Toggle } from '../inputs/Toggle';
@@ -51,9 +51,11 @@ export function TransactionFormEntry(props: TransactionFormEntryProps) {
                 </div>
 
                 {props.onDelete && (
-                    <Button variant='ghost' onClick={props.onDelete}>
-                        <Icon icon='close' />
-                    </Button>
+                    <Button
+                        variant='ghost'
+                        icon='close'
+                        onClick={props.onDelete}
+                    />
                 )}
             </div>
 

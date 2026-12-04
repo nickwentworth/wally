@@ -6,7 +6,7 @@ import {
 } from '../../lib/transactions';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { todayDateInputStr } from '../../lib/dates';
-import { Button, Icon, Text } from '../common';
+import { Button, Text } from '../common';
 import {
     TransactionFormEntry,
     TransactionFormEntryData,
@@ -93,9 +93,7 @@ export function TransactionForm(props: TransactionFormProps) {
                     {props.type === 'editRecurring' && 'Edit recurrence'}
                 </h2>
 
-                <Button variant='ghost' onClick={props.onClose}>
-                    <Icon icon='close' />
-                </Button>
+                <Button variant='ghost' icon='close' onClick={props.onClose} />
             </div>
 
             <div className='grow flex flex-col gap-6 p-6 overflow-auto'>
@@ -125,9 +123,9 @@ export function TransactionForm(props: TransactionFormProps) {
 
                 {props.type === 'create' && (
                     <Button
-                        variant='ghost'
-                        className='border-cream-400 border border-dashed mb-auto'
-                        left='plus'
+                        variant='outline'
+                        className='border-dashed mb-auto justify-center'
+                        icon='plus'
                         onClick={() =>
                             transactions.append(EMPTY_TRANSACTION_FORM_ENTRY)
                         }
@@ -152,7 +150,7 @@ export function TransactionForm(props: TransactionFormProps) {
                     Cancel
                 </Button>
 
-                <Button variant='primary' left='check' type='submit'>
+                <Button variant='primary' icon='check' type='submit'>
                     Save
                 </Button>
             </div>

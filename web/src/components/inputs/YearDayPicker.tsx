@@ -82,9 +82,7 @@ export function YearDayPicker(props: YearDayPickerProps) {
                         max={31}
                     />
                 </div>
-                <Button variant='primary' onClick={addDay}>
-                    <Icon icon='plus' />
-                </Button>
+                <Button variant='primary' icon='plus' onClick={addDay} />
             </div>
         </div>
     );

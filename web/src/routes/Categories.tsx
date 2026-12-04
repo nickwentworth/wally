@@ -15,7 +15,7 @@ export function Categories() {
 
                 <Button
                     variant='primary'
-                    left='plus'
+                    icon='plus'
                     onClick={() => tableRef.current?.openCreateForm()}
                 >
                     Add category

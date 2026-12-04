@@ -42,7 +42,7 @@ export function RecurringTransactionGrid() {
 
     return (
         <div className='flex flex-col gap-4'>
-            <div className='flex gap-4'>
+            <div className='flex items-center gap-4'>
                 <Tabs
                     tabs={RECURRENCE_PERIODS}
                     active={period}
@@ -53,7 +53,7 @@ export function RecurringTransactionGrid() {
                 <Button
                     className='ml-auto'
                     variant='primary'
-                    left='plus'
+                    icon='plus'
                     onClick={() => openTxnForm({ type: 'createRecurring' })}
                 >
                     Add recurrence

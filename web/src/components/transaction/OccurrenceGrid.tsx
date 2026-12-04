@@ -54,7 +54,7 @@ export function OccurrenceGrid() {
 
     return (
         <div>
-            <Sticky className='bg-cream-50 flex gap-4 pb-4'>
+            <Sticky className='bg-cream-50 flex items-center gap-4 pb-4'>
                 <DateRangePicker
                     value={filters.range}
                     onChange={(range) => setFilters({ ...filters, range })}
@@ -74,7 +74,7 @@ export function OccurrenceGrid() {
                 <Button
                     className='shrink-0'
                     variant='primary'
-                    left='plus'
+                    icon='plus'
                     onClick={() => openTxnForm({ type: 'create' })}
                 >
                     Add transaction

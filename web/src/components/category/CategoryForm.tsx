@@ -142,7 +142,7 @@ export function CategoryForm(props: CategoryFormProps) {
                 {categoryId && (
                     <Button
                         variant='ghost'
-                        left='trash'
+                        icon='trash'
                         onClick={() =>
                             deleteCategory.mutate({ id: categoryId })
                         }
@@ -157,7 +157,7 @@ export function CategoryForm(props: CategoryFormProps) {
                 >
                     Cancel
                 </Button>
-                <Button variant='primary' left='check' type='submit'>
+                <Button variant='primary' icon='check' type='submit'>
                     Save
                 </Button>
             </div>

@@ -67,20 +67,19 @@ export function DateRangePicker(props: DateRangePickerProps) {
             content={(args) => (
                 <PopoverContainer className='w-100'>
                     {DATE_RANGE_PRESETS.map((preset) => (
-                        <button
+                        <Button
                             key={preset}
-                            className='hover:bg-cream-100 rounded flex items-center gap-2 px-3 py-2'
+                            variant='ghost'
                             onClick={() => {
                                 props.onChange(preset);
                                 args.close();
                             }}
-                            type='button'
                         >
                             {PRESETS_TO_NAMES[preset]}
                             {props.value === preset && (
                                 <Icon icon='check' className='ml-auto' />
                             )}
-                        </button>
+                        </Button>
                     ))}
 
                     <hr className='border-cream-200 m-1' />
@@ -99,14 +98,12 @@ export function DateRangePicker(props: DateRangePickerProps) {
                             onChange={(e) => setTo(e.target.value)}
                         />
                         <Button
-                            // TODO: just temporary, eventually add a disabled state
-                            variant={isFromToValid ? 'primary' : 'ghost'}
-                            className='col-span-2'
+                            variant='primary'
+                            disabled={!isFromToValid}
+                            className='justify-center col-span-2'
                             onClick={() => {
-                                if (isFromToValid) {
-                                    props.onChange({ from, to });
-                                    args.close();
-                                }
+                                props.onChange({ from, to });
+                                args.close();
                             }}
                         >
                             Apply custom range

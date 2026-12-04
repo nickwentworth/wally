@@ -1,42 +1,75 @@
-import { PropsWithChildren } from 'react';
 import { Icon, IconType } from './Icon';
 import { buildClass } from '../../lib/utils';
-import { TriggerArgs } from './Popover';
+import { Link } from 'react-router';
 
-type ButtonProps = PropsWithChildren<{
-    variant: 'primary' | 'ghost';
-    left?: IconType;
-    onClick?: () => void;
-    type?: 'button' | 'submit';
-    className?: string;
-    triggerArgs?: TriggerArgs;
-}>;
+type StyleProps = {
+    variant: 'primary' | 'outline' | 'ghost';
+    icon?: IconType;
+};
+
+type ButtonProps = React.ComponentProps<'button'> & StyleProps;
 
 export function Button(props: ButtonProps) {
-    const className = buildClass(
-        [
-            props.variant === 'primary',
-            'bg-moss-500 hover:bg-moss-600 text-cream-50',
-        ],
-        [
-            props.variant === 'ghost',
-            'bg-transparent hover:bg-cream-50 text-taupe-900',
-        ],
-        'font-medium text-[13px] rounded-lg',
-        'flex items-center justify-center gap-2 px-4 py-2',
-        props.className ?? '',
-    );
+    const { variant, icon, children, className, ...rest } = props;
 
     return (
         <button
-            className={className}
-            onClick={props.onClick}
-            type={props.type ?? 'button'}
-            style={{ anchorName: props.triggerArgs?.anchorName }}
-            popoverTarget={props.triggerArgs?.popoverId}
+            type='button'
+            {...rest}
+            className={buildButtonClass({ variant, icon, children, className })}
         >
-            {props.left && <Icon icon={props.left} />}
-            {props.children}
+            {icon && <Icon icon={icon} size={16} />}
+            {children}
         </button>
+    );
+}
+
+type LinkButtonProps = React.ComponentProps<'a'> &
+    StyleProps & { href: string };
+
+export function LinkButton(props: LinkButtonProps) {
+    const { variant, icon, children, className, href, ...rest } = props;
+
+    return (
+        <Link
+            to={href}
+            {...rest}
+            className={buildButtonClass({ variant, icon, children, className })}
+        >
+            {icon && <Icon icon={icon} size={16} />}
+            {children}
+        </Link>
+    );
+}
+
+function buildButtonClass(
+    p: StyleProps & {
+        children?: React.ReactNode;
+        className?: string;
+    },
+) {
+    const isChildOnly = !!p.children && !p.icon;
+    const isIconOnly = !p.children && !!p.icon;
+    const isBoth = !!p.children && !!p.icon;
+
+    return buildClass(
+        'text-sm flex items-center gap-1.5 rounded-lg',
+        'disabled:pointer-events-none disabled:opacity-50',
+
+        [
+            p.variant === 'primary',
+            'bg-moss-500 hover:bg-moss-600 text-cream-50',
+        ],
+        [
+            p.variant === 'outline',
+            'bg-transparent hover:bg-cream-200/30 border-cream-200 border',
+        ],
+        [p.variant === 'ghost', 'bg-transparent hover:bg-cream-200/30'],
+
+        [isIconOnly, 'p-2'],
+        [isChildOnly, 'px-3 py-2'],
+        [isBoth, 'pl-2.5 pr-3 py-2'],
+
+        p.className,
     );
 }
