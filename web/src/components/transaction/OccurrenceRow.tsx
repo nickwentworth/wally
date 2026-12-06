@@ -41,8 +41,7 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
                     )}
                     onCommit={(d) =>
                         updateOccurrence({
-                            occursOn: props.occurrence.date,
-                            id: props.occurrence.id,
+                            ref: props.occurrence.ref,
                             date: d,
                         })
                     }
@@ -73,8 +72,7 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
                     )}
                     onCommit={(catId) =>
                         updateOccurrence({
-                            occursOn: props.occurrence.date,
-                            id: props.occurrence.id,
+                            ref: props.occurrence.ref,
                             categoryId: catId,
                         })
                     }
@@ -96,8 +94,7 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
                     )}
                     onCommit={(amount) =>
                         updateOccurrence({
-                            occursOn: props.occurrence.date,
-                            id: props.occurrence.id,
+                            ref: props.occurrence.ref,
                             amount,
                         })
                     }
@@ -135,8 +132,7 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
                         )}
                         onCommit={(desc) =>
                             updateOccurrence({
-                                occursOn: props.occurrence.date,
-                                id: props.occurrence.id,
+                                ref: props.occurrence.ref,
                                 description: desc,
                             })
                         }

@@ -39,9 +39,8 @@ export function OccurrenceTable(props: OccurrenceTableProps) {
             <TableBody>
                 {props.occurrences.map((occ) => (
                     <OccurrenceRow
+                        key={JSON.stringify(occ.ref)}
                         occurrence={occ}
-                        // TODO: once occurrence reference is ready, will use that
-                        key={`${occ.id}_${occ.date}`}
                     />
                 ))}
             </TableBody>

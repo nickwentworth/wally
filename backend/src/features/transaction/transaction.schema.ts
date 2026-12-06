@@ -16,8 +16,6 @@ const Description = z.string();
 
 const IsoDate = z.string();
 
-const OccurrenceRef = z.int(); // TODO: implement
-
 const Totals = z.object({
     net: Amount,
     income: Amount,
@@ -26,8 +24,40 @@ const Totals = z.object({
 
 /* ———————————————————— Occurrence ———————————————————— */
 
+const OccurrenceRefJson = z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('single'), transactionId: z.int() }),
+    z.object({
+        kind: z.literal('recurring'),
+        masterId: z.int(),
+        occursOn: IsoDate,
+    }),
+]);
+type OccurrenceRefJson = z.infer<typeof OccurrenceRefJson>;
+
+export type OccurrenceRef =
+    | { kind: 'single'; transactionId: number }
+    | { kind: 'recurring'; masterId: number; occursOn: DateTime };
+
+function occurrenceRefToJson(ref: OccurrenceRef): OccurrenceRefJson {
+    switch (ref.kind) {
+        case 'single':
+            return ref;
+        case 'recurring':
+            return { ...ref, occursOn: ref.occursOn.toISODate() ?? '' };
+    }
+}
+
+function occurrenceRefFromJson(ref: OccurrenceRefJson): OccurrenceRef {
+    switch (ref.kind) {
+        case 'single':
+            return ref;
+        case 'recurring':
+            return { ...ref, occursOn: DateTime.fromISO(ref.occursOn) };
+    }
+}
+
 const OccurrenceJson = z.object({
-    id: OccurrenceRef,
+    ref: OccurrenceRefJson,
     date: IsoDate,
     amount: Amount,
     categoryId: CategoryId,
@@ -36,13 +66,15 @@ const OccurrenceJson = z.object({
 });
 type OccurrenceJson = z.infer<typeof OccurrenceJson>;
 
-export type Occurrence = OmitStrict<OccurrenceJson, 'date'> & {
+export type Occurrence = OmitStrict<OccurrenceJson, 'ref' | 'date'> & {
+    ref: OccurrenceRef;
     date: DateTime;
 };
 
 export function occurrenceToJson(occ: Occurrence): OccurrenceJson {
     return {
         ...occ,
+        ref: occurrenceRefToJson(occ.ref),
         date: occ.date.toISODate() ?? '',
     };
 }
@@ -142,9 +174,7 @@ export const OccurrenceList = z.object({
 export type OccurrenceList = z.infer<typeof OccurrenceList>;
 
 export const OccurrenceUpdate = z.object({
-    // TODO: occurs on not technically needed, once occurence references are setup
-    occursOn: LuxonDateTime,
-    id: OccurrenceRef,
+    ref: OccurrenceRefJson.transform(occurrenceRefFromJson),
     amount: Amount.optional(),
     categoryId: CategoryId.optional(),
     date: LuxonDateTime.optional(),

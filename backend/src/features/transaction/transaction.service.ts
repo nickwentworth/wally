@@ -212,51 +212,58 @@ export class TransactionService {
         update: OccurrenceUpdate,
         userId: number,
     ): Promise<void> {
-        const master = await this.getTransactionById(update.id, userId);
+        switch (update.ref.kind) {
+            case 'single':
+                // One-off occurrences can just update the transaction row directly
+                await this.db
+                    .update(transactions)
+                    .set({
+                        amount: update.amount,
+                        categoryId: update.categoryId,
+                        date: update.date?.toJSDate(),
+                        description: update.description,
+                    })
+                    .where(
+                        and(
+                            eq(transactions.id, update.ref.transactionId),
+                            eq(transactions.userId, userId),
+                            isNull(transactions.recurrence),
+                        ),
+                    );
+                break;
 
-        if (!master) {
-            // Nothing to do, no such transaction exists
-            return;
-        } else if (!master.recurrence) {
-            // One-off occurrences can just update the transaction row directly
-            await this.db
-                .update(transactions)
-                .set({
-                    amount: update.amount,
-                    categoryId: update.categoryId,
-                    date: update.date?.toJSDate(),
-                    description: update.description,
-                })
-                .where(
-                    and(
-                        eq(transactions.id, update.id),
-                        eq(transactions.userId, userId),
-                    ),
+            case 'recurring':
+                // Create a new exception of the original recurring transaction
+                const master = await this.getTransactionById(
+                    update.ref.masterId,
+                    userId,
                 );
-        } else {
-            // Create a new exception of the original recurring transaction
 
-            // TODO: Would be best to use a DB transaction
-            const exceptionId = await this.createTransaction(
-                {
-                    date: update.date ?? update.occursOn,
-                    amount: update.amount ?? master.amount,
-                    categoryId:
-                        // Specifically check undefined, since null is a valid option
-                        update.categoryId !== undefined
-                            ? update.categoryId
-                            : master.categoryId,
-                    description: update.description ?? master.description,
-                    recurrence: null,
-                },
-                userId,
-            );
+                if (!master?.recurrence) return;
 
-            await this.db.insert(exceptions).values({
-                masterId: master.id,
-                exceptionId,
-                date: update.occursOn.toJSDate(),
-            });
+                // TODO: Would be best to use a DB transaction
+                const exceptionId = await this.createTransaction(
+                    {
+                        // TODO: can remove type cast after DateTime<true> is given
+                        date: update.date ?? (update.ref.occursOn as any),
+                        amount: update.amount ?? master.amount,
+                        categoryId:
+                            // Specifically check undefined, since null is a valid option
+                            update.categoryId !== undefined
+                                ? update.categoryId
+                                : master.categoryId,
+                        description: update.description ?? master.description,
+                        recurrence: null,
+                    },
+                    userId,
+                );
+
+                await this.db.insert(exceptions).values({
+                    masterId: master.id,
+                    exceptionId,
+                    date: update.ref.occursOn.toJSDate(),
+                });
+                break;
         }
     }
 }
@@ -341,7 +348,7 @@ function expandOccurrences(
         if (!txn.recurrence) {
             return [
                 {
-                    id: txn.id,
+                    ref: { kind: 'single', transactionId: txn.id },
                     amount: txn.amount,
                     categoryId: txn.categoryId,
                     date: txn.date,
@@ -359,7 +366,7 @@ function expandOccurrences(
         ).filter((date) => !excs.some((exc) => exc.equals(date))); // filter exceptions out
 
         return dates.map<Occurrence>((date) => ({
-            id: txn.id,
+            ref: { kind: 'recurring', masterId: txn.id, occursOn: date },
             amount: txn.amount,
             categoryId: txn.categoryId,
             date,
