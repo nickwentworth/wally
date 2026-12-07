@@ -29,6 +29,8 @@ import {
     Occurrence,
     RecurringTransactionListResult,
     RecurringTransactionGet,
+    OccurrenceDelete,
+    OccurrenceDuplicate,
 } from './transaction.schema.js';
 import { OmitStrict } from '../../util/types.js';
 
@@ -262,6 +264,115 @@ export class TransactionService {
                     masterId: master.id,
                     exceptionId,
                     date: update.ref.occursOn.toJSDate(),
+                });
+                break;
+        }
+    }
+
+    async duplicateOccurrence(duplicate: OccurrenceDuplicate, userId: number) {
+        let transaction: Transaction;
+
+        switch (duplicate.ref.kind) {
+            case 'single':
+                const single = await this.getTransactionById(
+                    duplicate.ref.transactionId,
+                    userId,
+                );
+
+                if (!single) {
+                    throw new Error('Transaction not found');
+                } else if (single.recurrence) {
+                    throw new Error('Expected a non-recurring transaction');
+                }
+
+                transaction = single;
+                break;
+
+            case 'recurring':
+                const master = await this.getTransactionById(
+                    duplicate.ref.masterId,
+                    userId,
+                );
+
+                if (!master) {
+                    throw new Error('Transaction not found');
+                } else if (!master.recurrence) {
+                    throw new Error('Expected a recurring transaction');
+                }
+
+                const occurrences = extrapolateRecurrence(
+                    master.recurrence,
+                    master.date,
+                    duplicate.ref.occursOn,
+                    duplicate.ref.occursOn,
+                );
+                if (occurrences.length === 0) {
+                    throw new Error(
+                        `Recurring transaction does not occur on ${duplicate.ref.occursOn}`,
+                    );
+                }
+
+                const exception = await this.db
+                    .select()
+                    .from(exceptions)
+                    .where(
+                        and(
+                            eq(exceptions.masterId, duplicate.ref.masterId),
+                            eq(
+                                exceptions.date,
+                                duplicate.ref.occursOn.toJSDate(),
+                            ),
+                        ),
+                    );
+                if (exception.length !== 0) {
+                    throw new Error(
+                        `Expected no exceptions on ${duplicate.ref.occursOn}`,
+                    );
+                }
+
+                transaction = {
+                    ...master,
+                    date: duplicate.ref.occursOn,
+                };
+                break;
+        }
+
+        await this.db.insert(transactions).values({
+            amount: transaction.amount,
+            categoryId: transaction.categoryId,
+            date: transaction.date.toJSDate(),
+            description: transaction.description,
+            userId,
+        });
+    }
+
+    async deleteOccurrence(del: OccurrenceDelete, userId: number) {
+        switch (del.ref.kind) {
+            case 'single':
+                await this.db
+                    .delete(transactions)
+                    .where(
+                        and(
+                            eq(transactions.id, del.ref.transactionId),
+                            eq(transactions.userId, userId),
+                            isNull(transactions.recurrence),
+                        ),
+                    );
+                break;
+
+            case 'recurring':
+                const master = await this.getTransactionById(
+                    del.ref.masterId,
+                    userId,
+                );
+                if (!master || !master.recurrence) {
+                    throw new Error('Transaction not found');
+                }
+
+                await this.db.insert(exceptions).values({
+                    masterId: del.ref.masterId,
+                    exceptionId: null,
+                    date: del.ref.occursOn.toJSDate(),
                 });
                 break;
         }

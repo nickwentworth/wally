@@ -2,6 +2,8 @@ import { useCategories } from '../../lib/categories';
 import {
     formatDollar,
     Occurrence,
+    useOccurrenceDelete,
+    useOccurrenceDuplicate,
     useOccurrenceUpdate,
 } from '../../lib/transactions';
 import { CategoryChip } from '../category/CategoryChip';
@@ -19,6 +21,9 @@ type OccurrenceRowProps = {
 
 export function OccurrenceRow(props: OccurrenceRowProps) {
     const { mutate: updateOccurrence } = useOccurrenceUpdate();
+    const { mutate: duplicateOccurrence } = useOccurrenceDuplicate();
+    const { mutate: deleteOccurrence } = useOccurrenceDelete();
+
     const { data: categories } = useCategories();
 
     const fetchCategory = (categoryId: number | null) => {
@@ -151,12 +156,18 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
                                 style={{ anchorName: args.anchorName }}
                             />
                         )}
-                        content={() => (
+                        content={(args) => (
                             <PopoverContainer>
                                 <Button
                                     className='w-full'
                                     variant='ghost'
                                     icon='copy'
+                                    onClick={() => {
+                                        duplicateOccurrence({
+                                            ref: props.occurrence.ref,
+                                        });
+                                        args.close();
+                                    }}
                                 >
                                     Duplicate
                                 </Button>
@@ -165,6 +176,12 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
                                     className='w-full'
                                     variant='ghost'
                                     icon='trash'
+                                    onClick={() => {
+                                        deleteOccurrence({
+                                            ref: props.occurrence.ref,
+                                        });
+                                        args.close();
+                                    }}
                                 >
                                     Delete
                                 </Button>

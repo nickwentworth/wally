@@ -87,6 +87,42 @@ export function useOccurrenceUpdate() {
     });
 }
 
+export function useOccurrenceDuplicate() {
+    const qc = useQueryClient();
+
+    return useMutation({
+        mutationFn: (
+            input: ApiInput<'/transaction/duplicateOccurrence', 'post'>,
+        ) =>
+            unwrap(
+                apiClient.POST('/transaction/duplicateOccurrence', {
+                    body: input,
+                }),
+            ),
+        onSuccess: () => {
+            qc.invalidateQueries({ queryKey: transactionKey });
+        },
+    });
+}
+
+export function useOccurrenceDelete() {
+    const qc = useQueryClient();
+
+    return useMutation({
+        mutationFn: (
+            input: ApiInput<'/transaction/deleteOccurrence', 'post'>,
+        ) =>
+            unwrap(
+                apiClient.POST('/transaction/deleteOccurrence', {
+                    body: input,
+                }),
+            ),
+        onSuccess: () => {
+            qc.invalidateQueries({ queryKey: transactionKey });
+        },
+    });
+}
+
 /* -------------------- Types / Constants -------------------- */
 
 export type RecurringTransaction = ApiOutput<

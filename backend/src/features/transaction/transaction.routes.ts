@@ -10,6 +10,8 @@ import {
     recurringTransactionToJson,
     RecurringTransactionListResultJson,
     RecurringTransactionGet,
+    OccurrenceDuplicate,
+    OccurrenceDelete,
 } from './transaction.schema.js';
 
 export const transactionRouter = {
@@ -73,6 +75,24 @@ export const transactionRouter = {
         .input(OccurrenceUpdate)
         .handler(async ({ context, input }) => {
             await context.services.transaction.updateOccurrence(
+                input,
+                context.user.id,
+            );
+        }),
+
+    duplicateOccurrence: authedProcedure
+        .input(OccurrenceDuplicate)
+        .handler(async ({ context, input }) => {
+            await context.services.transaction.duplicateOccurrence(
+                input,
+                context.user.id,
+            );
+        }),
+
+    deleteOccurrence: authedProcedure
+        .input(OccurrenceDelete)
+        .handler(async ({ context, input }) => {
+            await context.services.transaction.deleteOccurrence(
                 input,
                 context.user.id,
             );

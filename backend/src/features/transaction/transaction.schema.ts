@@ -181,3 +181,13 @@ export const OccurrenceUpdate = z.object({
     description: Description.optional(),
 });
 export type OccurrenceUpdate = z.infer<typeof OccurrenceUpdate>;
+
+export const OccurrenceDuplicate = z.object({
+    ref: OccurrenceRefJson.transform(occurrenceRefFromJson),
+});
+export type OccurrenceDuplicate = z.infer<typeof OccurrenceDuplicate>;
+
+export const OccurrenceDelete = z.object({
+    ref: OccurrenceRefJson.transform(occurrenceRefFromJson),
+});
+export type OccurrenceDelete = z.infer<typeof OccurrenceDelete>;
