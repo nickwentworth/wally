@@ -13,7 +13,6 @@ import {
 } from 'drizzle-orm';
 import { DateTime } from 'luxon';
 import {
-    estimateYearlyOccurrences,
     extrapolateRecurrence,
     Recurrence,
     recurrenceFromDb,
@@ -33,6 +32,7 @@ import {
     OccurrenceDuplicate,
 } from './transaction.schema.js';
 import { OmitStrict } from '../../util/types.js';
+import { AppError } from '../../util/errors.js';
 
 export class TransactionService {
     private db: MySql2Database;
@@ -119,8 +119,7 @@ export class TransactionService {
         const existing = await this.getTransactionById(update.id, userId);
 
         if (!existing || !existing.recurrence) {
-            // Nothing to do, no such transaction exists
-            return;
+            throw new AppError('NOT_FOUND', 'Recurring transaction not found');
         }
 
         // FIXME: uses server's UTC, should be client's date
@@ -217,7 +216,7 @@ export class TransactionService {
         switch (update.ref.kind) {
             case 'single':
                 // One-off occurrences can just update the transaction row directly
-                await this.db
+                const [rs] = await this.db
                     .update(transactions)
                     .set({
                         amount: update.amount,
@@ -232,6 +231,10 @@ export class TransactionService {
                             isNull(transactions.recurrence),
                         ),
                     );
+
+                if (rs.affectedRows === 0) {
+                    throw new AppError('NOT_FOUND', 'Occurrence not found');
+                }
                 break;
 
             case 'recurring':
@@ -241,9 +244,11 @@ export class TransactionService {
                     userId,
                 );
 
-                if (!master?.recurrence) return;
+                if (!master || !master.recurrence) {
+                    throw new AppError('NOT_FOUND', 'Occurrence not found');
+                }
 
-                // TODO: Would be best to use a DB transaction
+                // FIXME: use a transaction here and revert if insert fails due to duplicate PK
                 const exceptionId = await this.createTransaction(
                     {
                         // TODO: can remove type cast after DateTime<true> is given
@@ -279,10 +284,8 @@ export class TransactionService {
                     userId,
                 );
 
-                if (!single) {
-                    throw new Error('Transaction not found');
-                } else if (single.recurrence) {
-                    throw new Error('Expected a non-recurring transaction');
+                if (!single || single.recurrence) {
+                    throw new AppError('NOT_FOUND', 'Occurrence not found');
                 }
 
                 transaction = single;
@@ -294,10 +297,8 @@ export class TransactionService {
                     userId,
                 );
 
-                if (!master) {
-                    throw new Error('Transaction not found');
-                } else if (!master.recurrence) {
-                    throw new Error('Expected a recurring transaction');
+                if (!master || !master.recurrence) {
+                    throw new AppError('NOT_FOUND', 'Occurrence not found');
                 }
 
                 const occurrences = extrapolateRecurrence(
@@ -307,8 +308,9 @@ export class TransactionService {
                     duplicate.ref.occursOn,
                 );
                 if (occurrences.length === 0) {
-                    throw new Error(
-                        `Recurring transaction does not occur on ${duplicate.ref.occursOn}`,
+                    throw new AppError(
+                        'NOT_FOUND',
+                        `Recurrence does not occur on ${duplicate.ref.occursOn.toISODate()}`,
                     );
                 }
 
@@ -325,8 +327,9 @@ export class TransactionService {
                         ),
                     );
                 if (exception.length !== 0) {
-                    throw new Error(
-                        `Expected no exceptions on ${duplicate.ref.occursOn}`,
+                    throw new AppError(
+                        'CONFLICT',
+                        `Occurrence on ${duplicate.ref.occursOn.toISODate()} was already updated or deleted`,
                     );
                 }
 
@@ -348,8 +351,8 @@ export class TransactionService {
 
     async deleteOccurrence(del: OccurrenceDelete, userId: number) {
         switch (del.ref.kind) {
-            case 'single':
-                await this.db
+            case 'single': {
+                const [rs] = await this.db
                     .delete(transactions)
                     .where(
                         and(
@@ -358,23 +361,36 @@ export class TransactionService {
                             isNull(transactions.recurrence),
                         ),
                     );
-                break;
 
-            case 'recurring':
+                if (rs.affectedRows === 0) {
+                    throw new AppError('NOT_FOUND', 'Occurrence not found');
+                }
+                break;
+            }
+
+            case 'recurring': {
                 const master = await this.getTransactionById(
                     del.ref.masterId,
                     userId,
                 );
                 if (!master || !master.recurrence) {
-                    throw new Error('Transaction not found');
+                    throw new AppError('NOT_FOUND', 'Occurrence not found');
                 }
 
-                await this.db.insert(exceptions).values({
+                const [rs] = await this.db.insert(exceptions).ignore().values({
                     masterId: del.ref.masterId,
                     exceptionId: null,
                     date: del.ref.occursOn.toJSDate(),
                 });
+
+                if (rs.affectedRows === 0) {
+                    throw new AppError(
+                        'CONFLICT',
+                        `Occurrence on ${del.ref.occursOn.toISODate()} was already updated or deleted`,
+                    );
+                }
                 break;
+            }
         }
     }
 }

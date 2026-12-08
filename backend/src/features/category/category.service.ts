@@ -6,6 +6,7 @@ import {
     CategoryMove,
     CategoryUpdate,
 } from './category.schema.js';
+import { AppError } from '../../util/errors.js';
 
 /** How far to offset next order value when appending/prepending ordered categories */
 const ORDERING_OFFSET = 1;
@@ -51,7 +52,7 @@ export class CategoryService {
     }
 
     async update(update: CategoryUpdate, userId: number): Promise<void> {
-        await this.db
+        const [rs] = await this.db
             .update(categories)
             .set({
                 name: update.name,
@@ -65,18 +66,34 @@ export class CategoryService {
                     eq(categories.userId, userId),
                 ),
             );
+
+        if (rs.affectedRows === 0) {
+            throw new AppError('NOT_FOUND', `Category not found`);
+        }
     }
 
     async move(move: CategoryMove, userId: number): Promise<void> {
-        const after =
-            move.afterId !== undefined
-                ? await this.getById(move.afterId, userId)
-                : null;
+        let after: Category | null = null;
+        if (move.afterId !== undefined) {
+            after = await this.getById(move.afterId, userId);
+            if (!after) {
+                throw new AppError(
+                    'NOT_FOUND',
+                    'Category to move after was not found',
+                );
+            }
+        }
 
-        const before =
-            move.beforeId !== undefined
-                ? await this.getById(move.beforeId, userId)
-                : null;
+        let before: Category | null = null;
+        if (move.beforeId !== undefined) {
+            before = await this.getById(move.beforeId, userId);
+            if (!before) {
+                throw new AppError(
+                    'NOT_FOUND',
+                    'Category to move before was not found',
+                );
+            }
+        }
 
         let order: number;
         if (after && before) {
@@ -86,7 +103,8 @@ export class CategoryService {
         } else if (!after && before) {
             order = before.order - ORDERING_OFFSET;
         } else {
-            throw new Error(
+            throw new AppError(
+                'BAD_REQUEST',
                 'Category move request must contain afterId and/or beforeId',
             );
         }
@@ -100,9 +118,13 @@ export class CategoryService {
     }
 
     async delete(id: number, userId: number): Promise<void> {
-        await this.db
+        const [rs] = await this.db
             .delete(categories)
             .where(and(eq(categories.id, id), eq(categories.userId, userId)));
+
+        if (rs.affectedRows === 0) {
+            throw new AppError('NOT_FOUND', 'Category not found');
+        }
     }
 
     // TODO: implement more efficient getters here, just using getAll for convenience

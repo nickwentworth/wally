@@ -6,7 +6,6 @@ import {
     OccurrenceUpdate,
     RecurringTransactionUpdate,
     TransactionCreate,
-    RecurringTransactionJson,
     recurringTransactionToJson,
     RecurringTransactionListResultJson,
     RecurringTransactionGet,
@@ -27,7 +26,6 @@ export const transactionRouter = {
     /* ———————————————————— Recurring ———————————————————— */
 
     allRecurring: authedProcedure
-        // .route({ method: 'GET' })
         .input(RecurringTransactionGet)
         .output(RecurringTransactionListResultJson)
         .handler(async ({ context, input }) => {

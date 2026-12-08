@@ -97,7 +97,9 @@ export function recurrenceFromDb(data: string, endsAt?: Date): Recurrence {
                 daysOfYear: splitDays(),
             };
         default:
-            throw new Error();
+            throw new Error(
+                `Malformed recurrence string from database: ${data}`,
+            );
     }
 }
 
