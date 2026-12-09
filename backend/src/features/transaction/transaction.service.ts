@@ -33,6 +33,7 @@ import {
 } from './transaction.schema.js';
 import { OmitStrict } from '../../util/types.js';
 import { AppError } from '../../util/errors.js';
+import { uniqueBy } from '../../util/collections.js';
 
 export class TransactionService {
     private db: MySql2Database;
@@ -106,8 +107,10 @@ export class TransactionService {
             .map(transactionFromDb)
             .map(toRecurringTransaction);
 
+        const uniqueTxns = uniqueBy(txns, (t) => t.id);
+
         return {
-            transactions: txns,
+            transactions: uniqueTxns,
             totals,
         };
     }
