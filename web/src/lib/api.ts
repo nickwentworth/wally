@@ -7,13 +7,17 @@ export const apiClient = createFetchClient<paths>({
 });
 
 export async function unwrap<T>(
-    request: Promise<{ data?: T; error?: unknown; response: Response }>,
+    request: Promise<{ data?: T; error?: any; response: Response }>,
 ): Promise<T> {
     const { data, error, response } = await request;
     if (!response.ok) {
-        throw new Error(
-            `API error ${response.status} from ${response.url}: ${error}`,
-        );
+        if (typeof error?.message === 'string') {
+            throw new Error(error.message);
+        } else {
+            throw new Error(
+                `API error: ${response.status} ${response.statusText}`,
+            );
+        }
     } else {
         // Safe to cast, openapi-fetch will always return non-undefined data if 2xx
         return data as Exclude<T, undefined>;

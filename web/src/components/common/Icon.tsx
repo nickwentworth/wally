@@ -10,6 +10,9 @@ const ICONS = {
     plus: L.Plus,
     search: L.Search,
     trash: L.Trash2,
+    info: L.Info,
+    warning: L.CircleAlert,
+    error: L.TriangleAlert,
 
     // Helpers
     chevron: L.ChevronDown, // TODO: rename to chevronDown
