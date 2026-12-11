@@ -9,7 +9,6 @@ import {
 import { CategoryChip } from '../category/CategoryChip';
 import { CategorySelect } from '../inputs/CategorySelect';
 import { Editable } from '../inputs/Editable';
-import { Input } from '../inputs/Input';
 import { TxnAmountInput } from '../inputs/TxnAmountInput';
 import { Button, Icon, Popover, TableCell, TableRow } from '../common';
 import { PopoverContainer } from '../common/PopoverContainer';
@@ -35,19 +34,24 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
             <TableCell>
                 <Editable
                     value={props.occurrence.date}
-                    display={(d) => <p className='px-3'>{d}</p>}
-                    input={(d, setD) => (
-                        <Input
-                            className='w-full'
+                    wrap={(outlet) => (
+                        <div className='h-full flex items-center px-3'>
+                            {outlet}
+                        </div>
+                    )}
+                    display={(date) => <span>{date}</span>}
+                    input={(date, setDate) => (
+                        <input
+                            className='w-full outline-0'
                             type='date'
-                            value={d}
-                            onChange={(e) => setD(e.target.value)}
+                            value={date}
+                            onChange={(e) => setDate(e.target.value)}
                         />
                     )}
-                    onCommit={(d) =>
+                    onCommit={(date) =>
                         updateOccurrence({
                             ref: props.occurrence.ref,
-                            date: d,
+                            date,
                         })
                     }
                 />
@@ -66,13 +70,10 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
                             <p className='px-3'>&ndash;</p>
                         );
                     }}
-                    input={(catId, setCatId) => (
+                    input={(catId, _, commit) => (
                         <CategorySelect
                             selectedId={catId ?? undefined}
-                            onSelect={(category) => {
-                                setCatId(category.id);
-                                (document.activeElement as HTMLElement)?.blur();
-                            }}
+                            onSelect={(category) => commit(category.id)}
                         />
                     )}
                     onCommit={(catId) =>
@@ -88,7 +89,7 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
                 <Editable
                     value={props.occurrence.amount}
                     display={(amt) => (
-                        <p className='px-3'>{formatDollar(amt)}</p>
+                        <p className='px-3 text-right'>{formatDollar(amt)}</p>
                     )}
                     input={(amt, setAmt) => (
                         <TxnAmountInput
@@ -107,90 +108,91 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
             </TableCell>
 
             <TableCell>
-                <div className='flex items-center'>
-                    {props.occurrence.recurringTransactionId && (
-                        <span
-                            className={buildClass(
-                                'h-6 bg-cream-100 border border-cream-200',
-                                'ml-3 px-1.5 inline-flex items-center gap-1 rounded-full',
+                <Editable
+                    value={props.occurrence.description}
+                    wrap={(outlet) => (
+                        <div className='h-full flex items-center gap-2 pl-3 pr-1'>
+                            {props.occurrence.recurringTransactionId && (
+                                <span
+                                    className={buildClass(
+                                        'h-6 bg-cream-100 border border-cream-200',
+                                        'px-1.5 inline-flex items-center gap-1 rounded-full',
+                                    )}
+                                >
+                                    <Icon icon='repeat' size={12} />
+                                </span>
                             )}
-                        >
-                            <Icon icon='repeat' size={12} />
-                        </span>
-                    )}
 
-                    <Editable
-                        value={props.occurrence.description}
-                        display={(desc) => (
-                            <p className='px-3 grow self-stretch content-center'>
-                                {desc}
-                            </p>
-                        )}
-                        input={(desc, setDesc) => (
-                            <Input
-                                className='grow'
-                                type='text'
-                                value={desc}
-                                onChange={(e) => setDesc(e.target.value)}
-                                placeholder='Add a note'
-                            />
-                        )}
-                        onCommit={(desc) =>
-                            updateOccurrence({
-                                ref: props.occurrence.ref,
-                                description: desc,
-                            })
-                        }
-                    />
+                            {outlet}
 
-                    <Popover
-                        trigger={(args) => (
-                            <Button
-                                variant='outline'
-                                className={buildClass(
-                                    'mr-1 group-hover:visible',
-                                    [!args.isOpen, 'invisible'],
+                            {/* FIXME: now that display wraps a button, this throws an error */}
+                            <Popover
+                                trigger={(args) => (
+                                    <Button
+                                        variant='outline'
+                                        className={buildClass(
+                                            'ml-auto group-hover:visible',
+                                            [!args.isOpen, 'invisible'],
+                                        )}
+                                        icon='ellipsis'
+                                        popoverTarget={args.popoverId}
+                                        style={{ anchorName: args.anchorName }}
+                                        onClick={(e) => e.stopPropagation()}
+                                    />
                                 )}
-                                icon='ellipsis'
-                                popoverTarget={args.popoverId}
-                                style={{ anchorName: args.anchorName }}
-                            />
-                        )}
-                        content={(args) => (
-                            <PopoverContainer>
-                                <Button
-                                    className='w-full'
-                                    variant='ghost'
-                                    icon='copy'
-                                    onClick={() => {
-                                        duplicateOccurrence({
-                                            ref: props.occurrence.ref,
-                                        });
-                                        args.close();
-                                    }}
-                                >
-                                    Duplicate
-                                </Button>
+                                content={(args) => (
+                                    <PopoverContainer>
+                                        <Button
+                                            className='w-full'
+                                            variant='ghost'
+                                            icon='copy'
+                                            onClick={() => {
+                                                duplicateOccurrence({
+                                                    ref: props.occurrence.ref,
+                                                });
+                                                args.close();
+                                            }}
+                                        >
+                                            Duplicate
+                                        </Button>
 
-                                <Button
-                                    className='w-full'
-                                    variant='ghost'
-                                    icon='trash'
-                                    onClick={() => {
-                                        deleteOccurrence({
-                                            ref: props.occurrence.ref,
-                                        });
-                                        args.close();
-                                    }}
-                                >
-                                    Delete
-                                </Button>
-                            </PopoverContainer>
-                        )}
-                        side='bottom'
-                        align='end'
-                    />
-                </div>
+                                        <Button
+                                            className='w-full'
+                                            variant='ghost'
+                                            icon='trash'
+                                            onClick={() => {
+                                                deleteOccurrence({
+                                                    ref: props.occurrence.ref,
+                                                });
+                                                args.close();
+                                            }}
+                                        >
+                                            Delete
+                                        </Button>
+                                    </PopoverContainer>
+                                )}
+                                side='bottom'
+                                align='end'
+                            />
+                        </div>
+                    )}
+                    display={(desc) => <span>{desc}</span>}
+                    input={(desc, setDesc) => (
+                        <input
+                            className='grow outline-0'
+                            type='text'
+                            value={desc}
+                            onChange={(e) => setDesc(e.target.value)}
+                            placeholder='Add a note'
+                        />
+                    )}
+                    onCommit={(desc) =>
+                        updateOccurrence({
+                            ref: props.occurrence.ref,
+                            description: desc,
+                        })
+                    }
+                />
             </TableCell>
         </TableRow>
     );
