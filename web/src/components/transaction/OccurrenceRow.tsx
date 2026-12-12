@@ -127,7 +127,6 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
 
                             {outlet}
 
-                            {/* FIXME: now that display wraps a button, this throws an error */}
                             <Popover
                                 trigger={(args) => (
                                     <Button

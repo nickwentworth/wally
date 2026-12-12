@@ -56,6 +56,11 @@ export function Popover(props: PopoverProps) {
                         props.onClose?.();
                     }
                 }}
+                onClick={(e) => {
+                    // Content floats separate from its DOM parent,
+                    // so keep clicks from bubbling out
+                    e.stopPropagation();
+                }}
                 style={{ positionAnchor: anchor }}
                 className={buildClass(
                     'text-inherit bg-transparent overflow-visible',

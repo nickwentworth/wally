@@ -29,7 +29,7 @@ export function Editable<T>(props: EditableProps<T>) {
 
     const editRef = useRef<HTMLDivElement>(null);
 
-    const displayRef = useRef<HTMLButtonElement>(null);
+    const displayRef = useRef<HTMLDivElement>(null);
     const doDisplayRefocus = useRef(false);
 
     const wrap = props.wrap ? props.wrap : (outlet: React.ReactNode) => outlet;
@@ -96,17 +96,28 @@ export function Editable<T>(props: EditableProps<T>) {
         );
     } else {
         return (
-            <button
+            <div
                 className={buildClass(
-                    'w-full h-full text-left rounded-[1px]',
+                    'w-full h-full content-center outline-0',
                     'border-2 border-transparent focus:border-moss-500',
-                    'outline-0',
                 )}
                 ref={displayRef}
                 onClick={() => setIsEditing(true)}
+                onKeyDown={(e) => {
+                    if (
+                        // Only when this container itself is focused
+                        e.target === e.currentTarget &&
+                        // And act similarly to a button press
+                        ['ENTER', ' '].includes(e.key.toUpperCase())
+                    ) {
+                        e.preventDefault();
+                        setIsEditing(true);
+                    }
+                }}
+                tabIndex={0}
             >
                 {wrap(props.display(props.value))}
-            </button>
+            </div>
         );
     }
 }
