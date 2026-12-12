@@ -74,6 +74,7 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
                         <CategorySelect
                             selectedId={catId ?? undefined}
                             onSelect={(category) => commit(category.id)}
+                            contained
                         />
                     )}
                     onCommit={(catId) =>
@@ -96,6 +97,7 @@ export function OccurrenceRow(props: OccurrenceRowProps) {
                             amount={amt}
                             setAmount={setAmt}
                             size='sm'
+                            contained
                         />
                     )}
                     onCommit={(amount) =>

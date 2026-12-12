@@ -8,6 +8,7 @@ import { PopoverContainer } from '../common/PopoverContainer';
 type CategorySelectProps = {
     selectedId?: number;
     onSelect: (c: Category) => void;
+    contained?: boolean;
 };
 
 export function CategorySelect(props: CategorySelectProps) {
@@ -35,8 +36,12 @@ export function CategorySelect(props: CategorySelectProps) {
             trigger={(args) => (
                 <button
                     className={buildClass(
-                        'w-full h-10 bg-white border-cream-200 border',
-                        'flex items-center gap-2 p-2 rounded-lg',
+                        'bg-white flex items-center gap-2 px-2',
+                        [
+                            !props.contained,
+                            'h-10 border-cream-200 border rounded-lg',
+                        ],
+                        [!!props.contained, 'w-full h-full'],
                     )}
                     style={{ anchorName: args.anchorName }}
                     onClick={() => args.open()}
@@ -68,7 +73,7 @@ export function CategorySelect(props: CategorySelectProps) {
                 </button>
             )}
             content={(args) => (
-                <PopoverContainer className='max-h-50'>
+                <PopoverContainer className='w-max min-w-full max-h-80'>
                     {filteredCategories.length === 0 && (
                         <p className='text-xs text-center p-2'>No matches</p>
                     )}
